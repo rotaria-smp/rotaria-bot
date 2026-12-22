@@ -6,6 +6,7 @@ import (
 
 	"github.com/bwmarrin/discordgo"
 	"github.com/rotaria-smp/rotaria-bot/internal/shared/logging"
+	"github.com/rotaria-smp/rotaria-bot/internal/whitelist"
 )
 
 func (a *App) onGuildMemberRemove(_ *discordgo.Session, ev *discordgo.GuildMemberRemove) {
@@ -22,6 +23,13 @@ func (a *App) onGuildMemberRemove(_ *discordgo.Session, ev *discordgo.GuildMembe
 
 		if _, err := a.Bridge.SendCommand(ctx, fmt.Sprintf("unwhitelist %s", entry.Username)); err != nil {
 			log.Error("failed to unwhitelist user on bridge", "username", entry.Username, "error", err)
+		}
+	}
+	if a.Cfg.DonatorRoleID != "" {
+		// Before the row goes: once unlinked, the regular sync no longer touches this player.
+		d := splitDonators(nil, []whitelist.Entry{*entry}, a.Cfg.DonatorRoleID)
+		if _, err := a.sendDonators(ctx, d); err != nil {
+			log.Error("failed to remove donator group, remove it by hand if they had it", "username", entry.Username, "error", err)
 		}
 	}
 	_ = a.WLStore.Remove(ctx, ev.User.ID)
