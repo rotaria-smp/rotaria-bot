@@ -15,6 +15,7 @@ type Config struct {
 	BlacklistPath                      string
 	GuildID                            string
 	MemberRoleID                       string
+	DonatorRoleID                      string
 	ReportChannelID                    string
 	WhitelistRequestsChannelID         string
 	MinecraftDiscordMessengerChannelID string
@@ -32,6 +33,7 @@ func Load() Config {
 		BlacklistPath:                      envDefault("BLACKLIST_PATH", "./blacklist.txt"),
 		GuildID:                            os.Getenv("GUILD_ID"),
 		MemberRoleID:                       os.Getenv("MEMBER_ROLE_ID"),
+		DonatorRoleID:                      os.Getenv("DONATOR_ROLE_ID"),
 		ReportChannelID:                    os.Getenv("REPORT_CHANNEL_ID"),
 		WhitelistRequestsChannelID:         os.Getenv("WHITELIST_REQUESTS_CHANNEL_ID"),
 		MinecraftDiscordMessengerChannelID: os.Getenv("MinecraftDiscordMessengerChannelID"),
