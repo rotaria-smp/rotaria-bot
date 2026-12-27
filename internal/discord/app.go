@@ -21,6 +21,7 @@ type App struct {
 	NameMC           *namemc.Client
 	lastStatusUpdate time.Time
 	webhookQ         chan webhookJob
+	donatorQ         chan struct{}
 }
 
 func NewApp(sess *discordgo.Session, cfg config.Config, bridge *mcbridge.Bridge, wl *whitelist.Store, bl *blacklist.List) *App {
@@ -32,9 +33,11 @@ func NewApp(sess *discordgo.Session, cfg config.Config, bridge *mcbridge.Bridge,
 		Blacklist: bl,
 		NameMC:    namemc.New(),
 		webhookQ:  make(chan webhookJob, 2000),
+		donatorQ:  make(chan struct{}, 1),
 	}
 
 	go a.webhookWorker()
+	go a.donatorWorker()
 
 	return a
 }
@@ -44,6 +47,7 @@ func (a *App) Register() error {
 	a.Session.AddHandler(a.onReady)
 	a.Session.AddHandler(a.onMessageCreate)
 	a.Session.AddHandler(a.onGuildMemberRemove)
+	a.Session.AddHandler(a.onGuildMemberUpdate)
 	a.Session.AddHandler(a.onInteraction)
 
 	var lookupPerm int64 = discordgo.PermissionBanMembers
@@ -58,6 +62,7 @@ func (a *App) Register() error {
 		newNewCommand(adminPerm),
 		newDowntimeCommand(adminPerm),
 		newOnlineCommand(adminPerm),
+		newDonatorsCommand(adminPerm),
 	}
 
 	for _, c := range cmds {

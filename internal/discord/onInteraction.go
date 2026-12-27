@@ -31,6 +31,8 @@ func (a *App) onInteraction(s *discordgo.Session, i *discordgo.InteractionCreate
 			a.handleDowntime(i)
 		case "online":
 			a.handleOnline(i)
+		case "donators":
+			a.handleDonators(i)
 		}
 	case discordgo.InteractionModalSubmit:
 		cid := i.ModalSubmitData().CustomID

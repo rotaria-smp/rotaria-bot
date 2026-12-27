@@ -118,6 +118,24 @@ func (s *Store) GetByDiscord(ctx context.Context, discordID string) (*Entry, err
 	return &e, nil
 }
 
+func (s *Store) List(ctx context.Context) ([]Entry, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT id, discord_id, minecraft_uuid, username FROM whitelist`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var out []Entry
+	for rows.Next() {
+		var e Entry
+		if err := rows.Scan(&e.ID, &e.DiscordID, &e.MinecraftUUID, &e.Username); err != nil {
+			return nil, err
+		}
+		out = append(out, e)
+	}
+	return out, rows.Err()
+}
+
 func (s *Store) Remove(ctx context.Context, discordID string) error {
 	_, err := s.db.ExecContext(ctx, `DELETE FROM whitelist WHERE discord_id=?`, discordID)
 	return err
